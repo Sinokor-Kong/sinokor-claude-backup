@@ -709,6 +709,10 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
       Add Vessel
     </button>
+    <button class="btn btn-ghost" id="exportXlsxBtn" type="button" hidden title="현재 보이는 목록을 Excel로 저장">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      Export Excel
+    </button>
     <span class="result-count" id="resultCount"></span>
   </div>
 
@@ -919,6 +923,21 @@
     return String(av).localeCompare(String(bv), undefined, { sensitivity: 'base' });
   }
 
+  // Rows as the board shows them: search + filters, then the active sort.
+  function visibleVessels() {
+    const q = state.query.trim().toLowerCase();
+    let filtered = state.vessels.filter(v => matchesQuery(v, q));
+    if (state.sort.key) {
+      const col = COLUMNS.find(c => c.key === state.sort.key);
+      const numeric = !!(col && col.numeric);
+      filtered = [...filtered].sort((a, b) => {
+        const cmp = compareVessels(a, b, state.sort.key, numeric);
+        return state.sort.dir === 'desc' ? -cmp : cmp;
+      });
+    }
+    return filtered;
+  }
+
   function renderTable() {
     const tbody = document.getElementById('tableBody');
     const emptyEl = document.getElementById('emptyState');
@@ -934,16 +953,7 @@
     }
 
     const q = state.query.trim().toLowerCase();
-    let filtered = state.vessels.filter(v => matchesQuery(v, q));
-
-    if (state.sort.key) {
-      const col = COLUMNS.find(c => c.key === state.sort.key);
-      const numeric = !!(col && col.numeric);
-      filtered = [...filtered].sort((a, b) => {
-        const cmp = compareVessels(a, b, state.sort.key, numeric);
-        return state.sort.dir === 'desc' ? -cmp : cmp;
-      });
-    }
+    const filtered = visibleVessels();
 
     document.getElementById('totalCount').textContent = state.vessels.length;
     document.getElementById('attackCount').textContent =
@@ -1255,9 +1265,208 @@
     }
   });
 
+  // ---------- Excel export (same columns, order, labels and look as the board) ----------
+  let downloadsApi = null;
+
+  const XL = {
+    font: 'Public Sans', mono: 'IBM Plex Mono',
+    ink: '1A2420', inkDim: '5C6A62', inkFaint: '8B978F', paper: 'EEF1EC',
+    surface: 'FFFFFF', surface2: 'F5F7F3', line: 'CCD3C8',
+    chips: {
+      'chip-good': ['3F7A5C', 'DCEAE1'], 'chip-neutral': ['5C6A62', 'F5F7F3'],
+      'chip-danger': ['A8452E', 'F5DED6'], 'chip-info': ['3A5F8A', 'DEE6EF']
+    },
+    danger: ['A8452E', 'F5DED6'], info: '3A5F8A'
+  };
+
+  function xmlEsc(s) {
+    return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+      .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+  function colLetter(i) { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+  function xlStyles() {
+    const fonts = [], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], xfs = [];
+    const fontIdx = {}, fillIdx = {}, xfIdx = {};
+    function font(f) {
+      const k = JSON.stringify(f);
+      if (fontIdx[k] === undefined) {
+        fontIdx[k] = fonts.length;
+        fonts.push(`<font>${f.b ? '<b/>' : ''}${f.i ? '<i/>' : ''}${f.u ? '<u/>' : ''}<sz val="${f.sz}"/><color rgb="FF${f.color}"/><name val="${f.name}"/></font>`);
+      }
+      return fontIdx[k];
+    }
+    function fill(c) {
+      if (!c) return 0;
+      if (fillIdx[c] === undefined) { fillIdx[c] = fills.length; fills.push(`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`); }
+      return fillIdx[c];
+    }
+    font({ name: XL.font, sz: 10, color: XL.ink });
+    function xf(s) {
+      const k = JSON.stringify(s);
+      if (xfIdx[k] === undefined) {
+        xfIdx[k] = xfs.length;
+        xfs.push(`<xf numFmtId="0" fontId="${font(s.font)}" fillId="${fill(s.fill)}" borderId="${s.border ? 1 : 0}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${s.h || 'left'}" vertical="top" wrapText="1"/></xf>`);
+      }
+      return xfIdx[k];
+    }
+    xf({ font: { name: XL.font, sz: 10, color: XL.ink } });
+    function xml() {
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        `<fonts count="${fonts.length}">${fonts.join('')}</fonts>` +
+        `<fills count="${fills.length}">${fills.join('')}</fills>` +
+        `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF${XL.line}"/></top><bottom/><diagonal/></border></borders>` +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>` +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    }
+    return { xf, xml };
+  }
+
+  // One board cell -> { text, style, link }
+  function xlCell(c, val, displayNo, zebra) {
+    const empty = val === null || val === undefined || val === '';
+    const base = { name: XL.font, sz: 10, color: XL.ink };
+    const monoF = { name: XL.mono, sz: 9.5, color: XL.inkDim };
+    const st = (font, extra) => Object.assign({ font, fill: zebra, border: true }, extra || {});
+    if (c.key === 'NO') return { num: displayNo, style: st(monoF, { h: 'right' }) };
+    if (empty) return { text: '—', style: st({ name: c.mono ? XL.mono : XL.font, sz: c.mono ? 9.5 : 10, color: XL.inkFaint, i: true }) };
+    const s = String(val);
+    if (c.attack) {
+      return { text: s.split('\n').map(l => '⚠ ' + l).join('\n'), style: st({ name: XL.mono, sz: 8.5, b: true, color: XL.danger[0] }, { fill: XL.danger[1] }) };
+    }
+    if (c.chips) {
+      const first = s.split('\n')[0].replace(CIRCLED_NUM_RE, '');
+      const chip = c.chips[first];
+      if (!chip && !s.includes('\n')) return { text: s, style: st({ name: XL.font, sz: 10, color: XL.inkFaint, i: true }) };
+      const [fg, bg] = XL.chips[chip ? chip.cls : 'chip-neutral'];
+      const text = s.split('\n').map(l => { const bare = l.replace(CIRCLED_NUM_RE, ''); const p = l.match(CIRCLED_NUM_RE); const ch = c.chips[bare]; return (p ? p[0] : '') + (ch ? ch.label : bare); }).join('\n');
+      return { text, style: st({ name: XL.mono, sz: 8, b: true, color: fg }, { fill: bg }) };
+    }
+    if (c.link) {
+      const lines = s.split('\n').map(l => l.split(/\s+/).filter(u => /^https:\/\//.test(u)));
+      const urls = lines.flat();
+      if (!urls.length) return { text: '—', style: st({ name: XL.mono, sz: 9.5, color: XL.inkFaint, i: true }) };
+      return { text: lines.map(u => u.length ? u.map(reportLabel).join(' ') : '—').join('\n'), link: urls[0], style: st({ name: XL.mono, sz: 9.5, b: true, u: true, color: XL.info }) };
+    }
+    if (c.numeric && /^\d{1,15}$/.test(s.trim())) return { num: Number(s.trim()), style: st(monoF, { h: 'right' }) };
+    if (c.mono) return { text: s, style: st(monoF, { h: c.right ? 'right' : 'left' }) };
+    return { text: s, style: st(Object.assign({}, base, c.name ? { b: true } : {}), { h: c.right ? 'right' : 'left' }) };
+  }
+
+  function buildXlsx(rows) {
+    const styles = xlStyles();
+    const sheetName = 'IRGC Watchlist';
+    const lastCol = colLetter(COLUMNS.length - 1);
+    const headStyle = styles.xf({ font: { name: XL.mono, sz: 8, color: XL.paper }, fill: XL.ink, border: false });
+    const links = [];
+    let sheetRows = `<row r="1">` + COLUMNS.map((c, i) =>
+      `<c r="${colLetter(i)}1" t="inlineStr" s="${headStyle}"><is><t xml:space="preserve">${xmlEsc(c.label.toUpperCase())}</t></is></c>`).join('') + '</row>';
+    rows.forEach((v, ri) => {
+      const r = ri + 2;
+      const zebra = ri % 2 === 1 ? XL.surface2 : XL.surface;
+      sheetRows += `<row r="${r}">` + COLUMNS.map((c, i) => {
+        const cell = xlCell(c, v[c.key], ri + 1, zebra);
+        const ref = colLetter(i) + r;
+        const s = styles.xf(cell.style);
+        if (cell.link) links.push({ ref, url: cell.link });
+        if (cell.num !== undefined) return `<c r="${ref}" s="${s}"><v>${cell.num}</v></c>`;
+        return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xmlEsc(cell.text)}</t></is></c>`;
+      }).join('') + '</row>';
+    });
+    const lastRow = rows.length + 1;
+    const cols = COLUMNS.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.max(6, parseFloat(c.width) * 2.6).toFixed(1)}" customWidth="1"/>`).join('');
+    const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      `<dimension ref="A1:${lastCol}${lastRow}"/>` +
+      '<sheetViews><sheetView workbookViewId="0" zoomScale="90"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      `<sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${sheetRows}</sheetData>` +
+      `<autoFilter ref="A1:${lastCol}${lastRow}"/>` +
+      (links.length ? '<hyperlinks>' + links.map((l, i) => `<hyperlink ref="${l.ref}" r:id="rId${i + 1}"/>`).join('') + '</hyperlinks>' : '') +
+      '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+      '<pageSetup orientation="landscape" fitToHeight="0"/></worksheet>';
+    const sheetRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      links.map((l, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlEsc(l.url)}" TargetMode="External"/>`).join('') + '</Relationships>';
+    const files = {
+      '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+      '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        `<sheets><sheet name="${sheetName}" sheetId="1" r:id="rId1"/></sheets>` +
+        `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${sheetName}'!$A$1:$${lastCol}$${lastRow}</definedName></definedNames></workbook>`,
+      'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+      'xl/styles.xml': styles.xml(),
+      'xl/worksheets/sheet1.xml': sheet
+    };
+    if (links.length) files['xl/worksheets/_rels/sheet1.xml.rels'] = sheetRels;
+    return zipStore(files);
+  }
+
+  // Minimal ZIP writer (stored, no compression) for the xlsx package.
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    const d = new Date();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    let offset = 0;
+    for (const [name, content] of Object.entries(files)) {
+      const nb = enc.encode(name), data = enc.encode(content), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nb.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), nb, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nb.length, true);
+      ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), nb);
+      offset += 30 + nb.length + data.length;
+    }
+    const cdSize = central.reduce((s, p) => s + p.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, Object.keys(files).length, true); end.setUint16(10, Object.keys(files).length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)]);
+  }
+
+  async function exportExcel() {
+    if (!downloadsApi || !state.ready) return;
+    const btn = document.getElementById('exportXlsxBtn');
+    const rows = visibleVessels().map(v => {
+      const pe = state.pending.edits[v._id];
+      return pe ? { ...v, ...pe } : v;
+    });
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    btn.disabled = true;
+    try {
+      await downloadsApi.save({ filename: `IRGC_Vessel_Watchlist_${stamp}.xlsx`, data: buildXlsx(rows) });
+    } catch (e) {
+      const code = e && e.code;
+      if (code === 'declined') { /* viewer said no */ }
+      else if (code === 'rate_limited') setSyncStatus('저장 창이 이미 열려 있습니다. 잠시 후 다시 시도하세요.', true);
+      else if (['unavailable', 'not_granted', 'capability_disabled', 'capability_removed', 'extension_not_enabled'].includes(code)) {
+        setSyncStatus('이 화면에서는 Excel 저장을 사용할 수 없습니다.', true);
+        btn.hidden = true;
+      } else { console.error(e); setSyncStatus('Excel 저장 실패: ' + (code || e), true); }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  document.getElementById('exportXlsxBtn').addEventListener('click', exportExcel);
+
   async function init() {
     renderHeader();
     renderTable();
+
+    claude.use('downloads').then(d => {
+      downloadsApi = d;
+      document.getElementById('exportXlsxBtn').hidden = !d;
+    }).catch(() => {});
 
     let db = null;
     try {
