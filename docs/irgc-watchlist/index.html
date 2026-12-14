@@ -591,6 +591,13 @@
         <option value="clean">Not Attacked</option>
       </select>
     </div>
+    <div class="filter-field">
+      <label for="filterName">Vessel Name</label>
+      <select id="filterName">
+        <option value="">All Vessels</option>
+        <option value="unknown">UNKNOWN Only</option>
+      </select>
+    </div>
     <button class="btn btn-ghost" id="clearFiltersBtn" type="button">Clear Filters</button>
   </div>
 
@@ -642,7 +649,7 @@ const VESSELS = [{"NO":1,"IRGC_LIST":"O","VESSEL NAME":"KIKU","IMO":"9329796","K
   let state = {
     vessels: [],
     query: '',
-    filters: { irgc: '', kind: '', flag: '', attack: '' },
+    filters: { irgc: '', kind: '', flag: '', attack: '', name: '' },
     sort: { key: null, dir: 'asc' },
     expandedDesc: new Set()
   };
@@ -673,6 +680,7 @@ const VESSELS = [{"NO":1,"IRGC_LIST":"O","VESSEL NAME":"KIKU","IMO":"9329796","K
     if (f.flag && v['Flag'] !== f.flag) return false;
     if (f.attack === 'attacked' && !v['Iran Attack']) return false;
     if (f.attack === 'clean' && v['Iran Attack']) return false;
+    if (f.name === 'unknown' && String(v['VESSEL NAME'] || '').trim().toUpperCase() !== 'UNKNOWN') return false;
     return true;
   }
 
@@ -750,7 +758,7 @@ const VESSELS = [{"NO":1,"IRGC_LIST":"O","VESSEL NAME":"KIKU","IMO":"9329796","K
     document.getElementById('attackCount').textContent =
       state.vessels.filter(v => v['Iran Attack']).length;
     const f = state.filters;
-    const filtersActive = q || f.irgc || f.kind || f.flag || f.attack;
+    const filtersActive = q || f.irgc || f.kind || f.flag || f.attack || f.name;
     document.getElementById('resultCount').textContent =
       filtersActive ? `${filtered.length} of ${state.vessels.length} shown` : '';
     emptyEl.textContent = 'No vessels match your search.';
@@ -841,12 +849,18 @@ const VESSELS = [{"NO":1,"IRGC_LIST":"O","VESSEL NAME":"KIKU","IMO":"9329796","K
     renderTable();
   });
 
+  document.getElementById('filterName').addEventListener('change', (e) => {
+    state.filters.name = e.target.value;
+    renderTable();
+  });
+
   document.getElementById('clearFiltersBtn').addEventListener('click', () => {
-    state.filters = { irgc: '', kind: '', flag: '', attack: '' };
+    state.filters = { irgc: '', kind: '', flag: '', attack: '', name: '' };
     document.getElementById('filterIrgc').value = '';
     document.getElementById('filterKind').value = '';
     document.getElementById('filterFlag').value = '';
     document.getElementById('filterAttack').value = '';
+    document.getElementById('filterName').value = '';
     renderTable();
   });
 
