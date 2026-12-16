@@ -886,6 +886,7 @@
         <li>이 화면은 Watchlist 탭의 실시간 데이터로 계산합니다. 선박을 추가하거나 수정하면 바로 반영됩니다.</li>
         <li>피격: Attacked Date에 날짜가 있는 기록입니다. 한 선박에 날짜가 여러 개면 날짜마다 1건으로 셉니다.</li>
         <li>피격률: 해당 그룹의 등록 선박 중 한 번 이상 피격된 선박의 비율입니다.</li>
+        <li>해역별·선종별 비율: 해당 해역 또는 선종의 피격 건수를 전체 피격 건수로 나눈 값입니다.</li>
         <li>최근 30일: 마지막 피격 기록일부터 거꾸로 30일입니다. 그 전 30일은 31~60일 전입니다.</li>
         <li>해역: Location에 적힌 지명으로 나눕니다. 오만만은 Gulf of Oman, Khor Fakkan, Fujairah, Dibba, Sohar, Jask이고, 아라비아만은 Arabian Gulf(AG)와 해협 진입 전, Al Faw, Qatar, Jubail, Port Rashid, Kharg입니다. "off Oman"처럼 해역을 특정할 수 없으면 오만 연안으로 셉니다.</li>
         <li>선종: LPG와 LNG는 가스선, 제품·케미컬·아스팔트·벙커 탱커는 제품·케미컬선으로 묶습니다. 기타는 지원선, TUG, DHOW와 선종이 TANKER로만 적힌 선박입니다.</li>
@@ -1630,7 +1631,7 @@
           manager: r.Manager || '—', sk: /SINOKOR/i.test(r.Owner || ''), attacked: !!r['Iran Attack'], inc: []
         };
         dates.forEach((d, i) => {
-          const x = { date: d, month: d.slice(0, 7), type: types[i] || types[0] || '', region: region(locs[i] || locs[0] || ''), sk: v.sk, size: v.size };
+          const x = { date: d, month: d.slice(0, 7), type: types[i] || types[0] || '', region: region(locs[i] || locs[0] || ''), sk: v.sk, size: v.size, kind: v.kind };
           v.inc.push(x); incidents.push(x);
         });
         v.inc.sort((a, b) => a.date.localeCompare(b.date));
@@ -1693,7 +1694,10 @@
       const trend = l30 > p30 ? '늘었습니다' : l30 < p30 ? '줄었습니다' : '같습니다';
 
       const regions = uniq(incidents.map(i => i.region)).map(g => ({ g, n: count(i => i.region === g) })).sort((a, b) => b.n - a.n);
-      const kinds = uniq(vessels.map(v => v.kind)).map(k => ({ label: k, ...group(vessels.filter(v => v.kind === k)) })).sort((a, b) => b.n - a.n);
+      const kinds = uniq(incidents.map(i => i.kind)).map(g => ({ g, n: count(i => i.kind === g) })).sort((a, b) => b.n - a.n);
+
+      // share of all attacks: attacks in the group / all attacks
+      const shareBars = rows => bars(rows.map(r => ({ label: r.g, value: r.n, text: `${r.n}건 (${pct(r.n, incidents.length)})`, tip: [r.g, `전체 ${incidents.length}건 중 ${r.n}건`] })), rows[0].n);
 
       const sk = vessels.filter(v => v.sk), peer = vessels.filter(v => !v.sk && v.size === 'VLCC');
       const gs = group(sk), gp = group(peer), skInc = incidents.filter(i => i.sk);
@@ -1726,11 +1730,11 @@
         <div class="an-two">
           <div class="an-card">
             <h3>해역별 피격 건수</h3>
-            ${bars(regions.map(r => ({ label: r.g, value: r.n, text: `${r.n}건 (${pct(r.n, incidents.length)})`, tip: [r.g, `피격 ${r.n}건`] })), regions[0].n)}
+            ${shareBars(regions)}
           </div>
           <div class="an-card">
-            <h3>선종별 피격률</h3>
-            ${rateBars(kinds)}
+            <h3>선종별 피격 비율</h3>
+            ${shareBars(kinds)}
           </div>
         </div>
         <div class="an-card">
