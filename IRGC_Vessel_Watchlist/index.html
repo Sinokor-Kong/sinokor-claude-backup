@@ -688,6 +688,7 @@
   .an-scroll thead th, .an-scroll thead th:last-child { position: static; box-shadow: none; text-align: left; font-family: "Public Sans", sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; }
   .an-scroll td { padding: 8px 14px; white-space: nowrap; }
   .an-scroll .num, .an-scroll thead th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .an-scroll .an-sum { white-space: normal; min-width: 300px; line-height: 1.5; }
   .an-def { font-size: 13.5px; color: var(--ink-dim); margin-top: 28px; }
   .an-def summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
   .an-def ul { margin: 4px 0 0; padding-left: 1.3em; display: grid; gap: 6px; max-width: 90ch; }
@@ -1625,13 +1626,13 @@
       const vessels = [], incidents = [];
       for (const r of rows) {
         const dates = parts(r['Iran Attack']).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
-        const types = parts(r['INCIDENT TYPE']), locs = locParts(r.Location, dates.length);
+        const types = parts(r['INCIDENT TYPE']), locs = locParts(r.Location, dates.length), sums = parts(r.SUMMARY_KO);
         const v = {
           name: r['VESSEL NAME'] || '', irgc: r.IRGC_LIST || '', kind: kindGroup(r.KINDS), size: String(r.SIZE || '').toUpperCase(),
           manager: r.Manager || '—', sk: /SINOKOR/i.test(r.Owner || ''), attacked: !!r['Iran Attack'], inc: []
         };
         dates.forEach((d, i) => {
-          const x = { date: d, month: d.slice(0, 7), type: types[i] || types[0] || '', region: region(locs[i] || locs[0] || ''), sk: v.sk, size: v.size, kind: v.kind };
+          const x = { date: d, month: d.slice(0, 7), type: types[i] || types[0] || '', region: region(locs[i] || locs[0] || ''), sk: v.sk, size: v.size, kind: v.kind, sum: sums[i] || '' };
           v.inc.push(x); incidents.push(x);
         });
         v.inc.sort((a, b) => a.date.localeCompare(b.date));
@@ -1707,6 +1708,8 @@
         .sort((a, b) => b.s.n - a.s.n || b.s.a - a.s.a);
       const lastOf = v => v.inc.length ? v.inc[v.inc.length - 1] : null;
       const fleet = [...sk].sort((a, b) => b.inc.length - a.inc.length || ((lastOf(b) || {}).date || '').localeCompare((lastOf(a) || {}).date || '') || a.name.localeCompare(b.name));
+      // one line per attack; the date is shown only when there are several
+      const summary = v => v.inc.map(x => `<div>${v.inc.length > 1 ? `<b>${+x.date.slice(5, 7)}/${+x.date.slice(8)}</b> ` : ''}${escapeHtml(x.sum || '—')}</div>`).join('') || '—';
       const status = n => n > 1 ? `<span class="chip chip-danger">${n}회 피격</span>` : n ? '<span class="chip chip-danger">피격</span>' : '<span class="chip chip-neutral">피격 없음</span>';
 
       return `
@@ -1768,8 +1771,8 @@
         <div class="an-card">
           <h3>당사 선박별 피격 이력</h3>
           <div class="an-scroll"><table>
-            <thead><tr><th>선명</th><th>상태</th><th>최근 피격일</th><th>최근 피격 해역</th><th>관리사</th><th>IRGC 공식 LIST</th></tr></thead>
-            <tbody>${fleet.map(v => { const l = lastOf(v); return `<tr><td class="name-cell">${escapeHtml(v.name)}</td><td>${status(v.inc.length)}</td><td>${l ? l.date : '—'}</td><td>${l ? escapeHtml(l.region) : '—'}</td><td>${escapeHtml(v.manager)}</td><td>${escapeHtml(v.irgc || '—')}</td></tr>`; }).join('')}</tbody>
+            <thead><tr><th>선명</th><th>상태</th><th>최근 피격일</th><th>최근 피격 해역</th><th>관리사</th><th>사고 요약</th><th>IRGC 공식 LIST</th></tr></thead>
+            <tbody>${fleet.map(v => { const l = lastOf(v); return `<tr><td class="name-cell">${escapeHtml(v.name)}</td><td>${status(v.inc.length)}</td><td>${l ? l.date : '—'}</td><td>${l ? escapeHtml(l.region) : '—'}</td><td>${escapeHtml(v.manager)}</td><td class="an-sum">${summary(v)}</td><td>${escapeHtml(v.irgc || '—')}</td></tr>`; }).join('')}</tbody>
           </table></div>
         </div>
       </div>` : ''}`;
