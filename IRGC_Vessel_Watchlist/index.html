@@ -887,7 +887,7 @@
         <li>이 화면은 Watchlist 탭의 실시간 데이터로 계산합니다. 선박을 추가하거나 수정하면 바로 반영됩니다.</li>
         <li>피격: Attacked Date에 날짜가 있는 기록입니다. 한 선박에 날짜가 여러 개면 날짜마다 1건으로 셉니다.</li>
         <li>피격률: 해당 그룹의 등록 선박 중 한 번 이상 피격된 선박의 비율입니다.</li>
-        <li>해역별·선종별 비율: 해당 해역 또는 선종의 피격 건수를 전체 피격 건수로 나눈 값입니다.</li>
+        <li>해역별·선종별 비율: IRAN ATTACK만 집계합니다. 해당 해역 또는 선종의 건수를 전체 IRAN ATTACK 건수로 나눈 값입니다.</li>
         <li>최근 30일: 마지막 피격 기록일부터 거꾸로 30일입니다. 그 전 30일은 31~60일 전입니다.</li>
         <li>해역: Location에 적힌 지명으로 나눕니다. 오만만은 Gulf of Oman, Khor Fakkan, Fujairah, Dibba, Sohar, Jask이고, 아라비아만은 Arabian Gulf(AG)와 해협 진입 전, Al Faw, Qatar, Jubail, Port Rashid, Kharg입니다. "off Oman"처럼 해역을 특정할 수 없으면 오만 연안으로 셉니다.</li>
         <li>선종: LPG와 LNG는 가스선, 제품·케미컬·아스팔트·벙커 탱커는 제품·케미컬선으로 묶습니다. 기타는 지원선, TUG, DHOW와 선종이 TANKER로만 적힌 선박입니다.</li>
@@ -1657,16 +1657,14 @@
     })), 1);
     const legend = s => `<div class="an-legend">${s.map(x => `<span style="--c:${x.color}">${x.label}</span>`).join('')}</div>`;
 
-    // Monthly columns: stacked (one column per month) or paired (one column per series)
-    function columns(months, series, stacked) {
-      const top = Math.max(1, ...months.map(m => stacked ? series.reduce((s, x) => s + x.of(m), 0) : Math.max(...series.map(x => x.of(m)))));
+    // Monthly columns: one column per series, side by side
+    function columns(months, series) {
+      const top = Math.max(1, ...months.map(m => Math.max(...series.map(x => x.of(m)))));
       const h = v => `height:${(v / top * 86).toFixed(1)}%`;
       const cols = months.map(m => {
         const t = tip([m.replace('-', '년 ') + '월', ...series.map(x => `${x.label} ${x.of(m)}건`)]);
         const seg = x => x.of(m) ? `<i style="${h(x.of(m))};--c:${x.color}"></i>` : '';
-        return stacked
-          ? `<div class="an-col"${t}><div class="an-stack"><span>${series.reduce((s, x) => s + x.of(m), 0)}</span>${[...series].reverse().map(seg).join('')}</div></div>`
-          : `<div class="an-col an-pair"${t}>${series.map(x => `<div class="an-stack"><span>${x.of(m) || ''}</span>${seg(x)}</div>`).join('')}</div>`;
+        return `<div class="an-col an-pair"${t}>${series.map(x => `<div class="an-stack"><span>${x.of(m) || ''}</span>${seg(x)}</div>`).join('')}</div>`;
       }).join('');
       const axis = months.map(m => `<span>${+m.slice(5)}월</span>`).join('');
       return `${legend(series)}<div class="an-cols">${cols}</div><div class="an-axis">${axis}</div>`;
@@ -1694,11 +1692,13 @@
       const all = group(vessels), l30 = within(incidents, 0, 30), p30 = within(incidents, 30, 60);
       const trend = l30 > p30 ? '늘었습니다' : l30 < p30 ? '줄었습니다' : '같습니다';
 
-      const regions = uniq(incidents.map(i => i.region)).map(g => ({ g, n: count(i => i.region === g) })).sort((a, b) => b.n - a.n);
-      const kinds = uniq(incidents.map(i => i.kind)).map(g => ({ g, n: count(i => i.kind === g) })).sort((a, b) => b.n - a.n);
+      // sea area and ship type cover IRAN ATTACK only
+      const iran = incidents.filter(i => i.type !== 'US DISABLING');
+      const shares = key => uniq(iran.map(i => i[key])).map(g => ({ g, n: iran.filter(i => i[key] === g).length })).sort((a, b) => b.n - a.n);
+      const regions = shares('region'), kinds = shares('kind');
 
-      // share of all attacks: attacks in the group / all attacks
-      const shareBars = rows => bars(rows.map(r => ({ label: r.g, value: r.n, text: `${r.n}건 (${pct(r.n, incidents.length)})`, tip: [r.g, `전체 ${incidents.length}건 중 ${r.n}건`] })), rows[0].n);
+      // share: Iranian attacks in the group / all Iranian attacks
+      const shareBars = rows => bars(rows.map(r => ({ label: r.g, value: r.n, text: `${r.n}건 (${pct(r.n, iran.length)})`, tip: [r.g, `IRAN ATTACK ${iran.length}건 중 ${r.n}건`] })), rows.length ? rows[0].n : 0);
 
       const sk = vessels.filter(v => v.sk), peer = vessels.filter(v => !v.sk && v.size === 'VLCC');
       const gs = group(sk), gp = group(peer), skInc = incidents.filter(i => i.sk);
@@ -1715,7 +1715,7 @@
       return `
       <div class="an-part">
         <h2>최근 30일 피격 ${l30}건, 그 전 30일(${p30}건)보다 ${trend}</h2>
-        <p class="an-lead">${first}부터 ${last}까지 등록 선박 ${all.n}척 중 ${all.a}척이 피격됐고, 피격은 모두 ${incidents.length}건입니다. 가장 많은 해역은 ${escapeHtml(regions[0].g)}으로 ${regions[0].n}건(${pct(regions[0].n, incidents.length)})입니다.</p>
+        <p class="an-lead">${first}부터 ${last}까지 등록 선박 ${all.n}척 중 ${all.a}척이 피격됐고, 피격은 모두 ${incidents.length}건입니다.${regions.length ? ` 이란 공격 ${iran.length}건이 가장 많이 일어난 해역은 ${escapeHtml(regions[0].g)}으로 ${regions[0].n}건(${pct(regions[0].n, iran.length)})입니다.` : ''}</p>
         <div class="an-kpis">
           ${kpi('등록 선박', all.n, `IRGC 공식 LIST ${vessels.filter(v => v.irgc === 'O').length}척`)}
           ${kpi('피격 선박', all.a, `등록 선박의 ${pct(all.a, all.n)}`)}
@@ -1727,16 +1727,16 @@
           ${columns(months, [
             { label: 'IRAN ATTACK', color: 'var(--c-iran)', of: m => count(i => i.month === m && i.type !== 'US DISABLING') },
             { label: 'US DISABLING', color: 'var(--c-us)', of: m => count(i => i.month === m && i.type === 'US DISABLING') }
-          ], true)}
+          ])}
           <p class="an-note">마지막 달은 ${+last.slice(5, 7)}월 ${+last.slice(8)}일까지의 기록입니다.</p>
         </div>
         <div class="an-two">
           <div class="an-card">
-            <h3>해역별 피격 건수</h3>
+            <h3>해역별 피격 건수 (IRAN ATTACK)</h3>
             ${shareBars(regions)}
           </div>
           <div class="an-card">
-            <h3>선종별 피격 비율</h3>
+            <h3>선종별 피격 비율 (IRAN ATTACK)</h3>
             ${shareBars(kinds)}
           </div>
         </div>
@@ -1758,7 +1758,7 @@
             ${columns(months, [
               { label: '당사 선단', color: 'var(--c-iran)', of: m => count(i => i.month === m && i.sk) },
               { label: '타사 VLCC', color: 'var(--c-other)', of: m => count(i => i.month === m && !i.sk && i.size === 'VLCC') }
-            ], false)}
+            ])}
           </div>
         </div>
         <div class="an-card">
