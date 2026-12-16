@@ -1707,7 +1707,7 @@
       const mgr = uniq(sk.map(v => v.manager)).map(m => ({ m, s: group(sk.filter(v => v.manager === m)), t: group(vessels.filter(v => v.manager === m)) }))
         .sort((a, b) => b.s.n - a.s.n || b.s.a - a.s.a);
       const lastOf = v => v.inc.length ? v.inc[v.inc.length - 1] : null;
-      const fleet = [...sk].sort((a, b) => b.inc.length - a.inc.length || ((lastOf(b) || {}).date || '').localeCompare((lastOf(a) || {}).date || '') || a.name.localeCompare(b.name));
+      const fleet = [...sk].sort((a, b) => ((lastOf(b) || {}).date || '').localeCompare((lastOf(a) || {}).date || '') || a.name.localeCompare(b.name));
       // one line per attack; the date is shown only when there are several
       const summary = v => v.inc.map(x => `<div>${v.inc.length > 1 ? `<b>${+x.date.slice(5, 7)}/${+x.date.slice(8)}</b> ` : ''}${escapeHtml(x.sum || '—')}</div>`).join('') || '—';
       const status = n => n > 1 ? `<span class="chip chip-danger">${n}회 피격</span>` : n ? '<span class="chip chip-danger">피격</span>' : '<span class="chip chip-neutral">피격 없음</span>';
