@@ -7,12 +7,19 @@ const rows = fs.readdirSync(DIR).filter(f => f.endsWith('.json')).map(f => JSON.
 
 const strip = s => String(s || '').replace(/[①-⑳]/g, '').trim();
 const parts = s => String(s || '').split('\n').map(strip);
+// Location lines per incident: a "(...)" line belongs to the line above, blank lines are spacing,
+// and with a single attack date every line describes that one incident.
+function locParts(s, n) {
+  const ls = parts(s).filter(Boolean);
+  if (n <= 1) return ls.length ? [ls.join(' ')] : [];
+  return ls.reduce((a, l) => { if (l.startsWith('(') && a.length) a[a.length - 1] += ' ' + l; else a.push(l); return a; }, []);
+}
 
 function region(loc) {
   const l = loc.toLowerCase();
   if (!l) return '위치 미상';
   if (/prior to entering|arabian gulf|\bag\b|in ag|al.?faw|qatar|jubail|jubayl|port rashid|kharg|uae ttw/.test(l)) return '아라비아만 (AG)';
-  if (/gulf of oman|khor fakka|sohar|jask|dibba/.test(l)) return '오만만';
+  if (/gulf of oman|khor fakka|sohar|jask|dibba|fujairah/.test(l)) return '오만만';
   if (/hormuz|khasab|lima|kumzar|musandam|dahit|shishah|cp-/.test(l)) return '호르무즈 해협';
   if (/oman/.test(l)) return '오만 연안 (지점 미상)';
   return '위치 미상';
@@ -31,7 +38,7 @@ function kindGroup(k) {
 const vessels = [], incidents = [];
 for (const r of rows) {
   const dates = parts(r['Iran Attack']).filter(Boolean);
-  const types = parts(r['INCIDENT TYPE']), locs = parts(r.Location), uk = parts(r.UKMTO);
+  const types = parts(r['INCIDENT TYPE']), locs = locParts(r.Location, dates.length), uk = parts(r.UKMTO);
   const sinokor = /SINOKOR/i.test(r.Owner || '') ? 1 : 0;
   const base = {
     no: +r.NO, vessel: r['VESSEL NAME'] || '', imo: r.IMO || '', irgc_list: r.IRGC_LIST || '',
