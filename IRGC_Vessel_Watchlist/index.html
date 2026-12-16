@@ -1734,9 +1734,8 @@
           </div>
         </div>
         <div class="an-card">
-          <h3>IRGC 공식 LIST 등재 여부별 피격률</h3>
-          ${rateBars([['O', '등재 (O)'], ['X', '미등재 (X)']].map(([k, label]) => ({ label, ...group(vessels.filter(v => v.irgc === k)) })))}
-          <p class="an-note">미등재 선박은 대부분 피격된 뒤에 등록돼 피격률이 높게 나옵니다. 등재 여부에 따라 위험이 달라진다는 뜻이 아닙니다.</p>
+          <h3>IRGC 공식 LIST 등재 선박 피격률</h3>
+          ${rateBars([{ label: '등재 선박', ...group(vessels.filter(v => v.irgc === 'O')) }])}
         </div>
       </div>
       ${gs.n ? `<div class="an-part">
