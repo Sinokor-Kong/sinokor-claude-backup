@@ -992,7 +992,7 @@
   function matchesQuery(v, q) {
     if (!matchesFilters(v)) return false;
     if (!q) return true;
-    const hay = COLUMNS.map(c => v[c.key]).join(' ').toLowerCase();
+    const hay = COLUMNS.filter(c => c.key !== 'UKMTO REPORT').map(c => v[c.key]).join(' ').toLowerCase();
     return hay.includes(q);
   }
 
