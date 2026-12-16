@@ -1,4 +1,5 @@
 <title>IRGC Vessel Watchlist</title>
+<meta name="claude:search" content="Register of vessels on the IRGC list or attacked in the Iran area, with owner, manager, flag, attack dates and UKMTO report links. People search, filter, edit and export it to Excel. A second tab, 위협 분석, shows a live threat analysis dashboard: monthly attacks, sea areas, ship types and own-fleet comparison.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -615,6 +616,93 @@
     table { min-width: 900px; }
   }
 
+  /* ---------- views (tabs) and threat analysis ---------- */
+
+  .view-tabs {
+    display: flex;
+    gap: 4px;
+    margin: -8px 0 20px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .view-tab {
+    font-family: "Public Sans", sans-serif;
+    font-weight: 600;
+    font-size: 14.5px;
+    color: var(--ink-dim);
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    padding: 10px 16px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .view-tab:hover { color: var(--ink); }
+  .view-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+  #viewAnalysis {
+    --c-iran: var(--accent);
+    --c-us: #2b62a3;
+    --c-other: var(--ink-faint);
+    max-width: 1280px;
+    word-break: keep-all;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #viewAnalysis { --c-us: #5b8fd0; } }
+  :root[data-theme="dark"] #viewAnalysis { --c-us: #5b8fd0; }
+
+  .an-part { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  .an-part + .an-part { margin-top: 36px; padding-top: 28px; border-top: 2px solid var(--ink); }
+  .an-part h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 25px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .an-part h3 { font-size: 15.5px; font-weight: 700; margin: 0; }
+  .an-lead { margin: 0; max-width: 74ch; font-size: 15.5px; line-height: 1.65; color: var(--ink); }
+  .an-note { margin: 0; font-size: 13px; color: var(--ink-dim); max-width: 74ch; }
+  .an-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; box-shadow: var(--shadow); }
+  .an-kpi { padding: 16px 18px; border-left: 1px solid var(--line); }
+  .an-kpi:first-child { border-left: 0; }
+  .an-kpi .k { font-size: 13px; color: var(--ink-dim); }
+  .an-kpi .v { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 34px; line-height: 1.15; }
+  .an-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .an-card { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; box-shadow: var(--shadow); padding: 18px 20px; display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+
+  .an-bars { display: grid; gap: 9px; }
+  .an-bar { display: grid; grid-template-columns: 118px minmax(0, 1fr) 108px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .an-bar .t { height: 16px; }
+  .an-bar .t i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--c, var(--c-iran)); }
+  .an-bar .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .an-bar:hover { background: var(--surface-2); }
+
+  .an-cols { display: flex; align-items: stretch; gap: 2px; height: 230px; border-bottom: 1px solid var(--line-strong); }
+  .an-col { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; align-items: flex-end; gap: 2px; }
+  .an-col:hover { background: var(--surface-2); }
+  .an-stack { width: min(54px, 70%); height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .an-pair .an-stack { width: min(26px, 42%); }
+  .an-stack i { display: block; flex: none; background: var(--c); }
+  .an-stack i:first-of-type { border-radius: 4px 4px 0 0; }
+  .an-axis { display: flex; gap: 2px; margin-top: -6px; font-size: 12.5px; color: var(--ink-dim); text-align: center; }
+  .an-axis span { flex: 1 1 0; min-width: 0; }
+  .an-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-dim); }
+  .an-legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; background: var(--c); }
+
+  .an-scroll { overflow-x: auto; }
+  .an-scroll table { table-layout: auto; min-width: 720px; }
+  .an-scroll thead th, .an-scroll thead th:last-child { position: static; box-shadow: none; text-align: left; font-family: "Public Sans", sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .an-scroll td { padding: 8px 14px; white-space: nowrap; }
+  .an-scroll .num, .an-scroll thead th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .an-def { font-size: 13.5px; color: var(--ink-dim); margin-top: 28px; }
+  .an-def summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+  .an-def ul { margin: 4px 0 0; padding-left: 1.3em; display: grid; gap: 6px; max-width: 90ch; }
+  .an-tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 12.5px; line-height: 1.5; padding: 7px 11px; border-radius: 4px; white-space: pre; }
+
+  @media (max-width: 860px) { .an-two { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .an-kpi:nth-child(odd) { border-left: 0; }
+    .an-kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .an-card { padding: 16px 14px; }
+    .an-bar { grid-template-columns: 96px minmax(0, 1fr) 102px; gap: 8px; font-size: 13px; }
+    .an-cols { height: 190px; }
+  }
+
   /* ---------- lock screen ---------- */
 
   .lock-overlay {
@@ -700,6 +788,13 @@
     </div>
   </div>
 
+  <div class="view-tabs" role="tablist">
+    <button class="view-tab" id="tabList" type="button" role="tab" aria-controls="viewList" aria-selected="true">Watchlist</button>
+    <button class="view-tab" id="tabAnalysis" type="button" role="tab" aria-controls="viewAnalysis" aria-selected="false">위협 분석</button>
+  </div>
+
+  <div id="viewList" role="tabpanel" aria-labelledby="tabList">
+
   <div class="toolbar">
     <div class="search-field">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -780,6 +875,24 @@
     </div>
     <div class="empty-state" id="emptyState" style="display:none;">No vessels match your search.</div>
   </div>
+
+  </div>
+
+  <section id="viewAnalysis" role="tabpanel" aria-labelledby="tabAnalysis" hidden>
+    <div id="analysisBody"></div>
+    <details class="an-def">
+      <summary>집계 기준과 정의</summary>
+      <ul>
+        <li>이 화면은 Watchlist 탭의 실시간 데이터로 계산합니다. 선박을 추가하거나 수정하면 바로 반영됩니다.</li>
+        <li>피격: Attacked Date에 날짜가 있는 기록입니다. 한 선박에 날짜가 여러 개면 날짜마다 1건으로 셉니다.</li>
+        <li>피격률: 해당 그룹의 등록 선박 중 한 번 이상 피격된 선박의 비율입니다.</li>
+        <li>최근 30일: 마지막 피격 기록일부터 거꾸로 30일입니다. 그 전 30일은 31~60일 전입니다.</li>
+        <li>해역: Location에 적힌 지명으로 나눕니다. 오만만은 Gulf of Oman, Khor Fakkan, Fujairah, Dibba, Sohar, Jask이고, 아라비아만은 Arabian Gulf(AG)와 해협 진입 전, Al Faw, Qatar, Jubail, Port Rashid, Kharg입니다. "off Oman"처럼 해역을 특정할 수 없으면 오만 연안으로 셉니다.</li>
+        <li>선종: LPG와 LNG는 가스선, 제품·케미컬·아스팔트·벙커 탱커는 제품·케미컬선으로 묶습니다. 기타는 지원선, TUG, DHOW와 선종이 TANKER로만 적힌 선박입니다.</li>
+        <li>당사 선단: Owner가 SINOKOR인 선박입니다.</li>
+      </ul>
+    </details>
+  </section>
 
   <footer>IRGC Vessel Watchlist — internal compliance reference. Not a substitute for official OFAC/sanctions screening.</footer>
 
@@ -1339,7 +1452,7 @@
     return { xf, xml };
   }
 
-  // One board cell -> { text, style, link }
+  // One board cell -> { text | num, style, link }
   function xlCell(c, val, displayNo, zebra) {
     const empty = val === null || val === undefined || val === '';
     const base = { name: XL.font, sz: 10, color: XL.ink };
@@ -1474,9 +1587,232 @@
   }
   document.getElementById('exportXlsxBtn').addEventListener('click', exportExcel);
 
+  // ---------- Threat analysis view (computed live from state.vessels) ----------
+  const Analysis = (() => {
+    const DAY = 86400000;
+    const strip = s => String(s == null ? '' : s).replace(/[①-⑳]/g, '').trim();
+    const parts = s => String(s == null ? '' : s).split('\n').map(strip);
+
+    // Location lines per incident: a "(...)" line belongs to the line above, blank lines are
+    // spacing, and with a single attack date every line describes that one incident.
+    function locParts(s, n) {
+      const ls = parts(s).filter(Boolean);
+      if (n <= 1) return ls.length ? [ls.join(' ')] : [];
+      return ls.reduce((a, l) => { if (l.startsWith('(') && a.length) a[a.length - 1] += ' ' + l; else a.push(l); return a; }, []);
+    }
+    function region(loc) {
+      const l = loc.toLowerCase();
+      if (!l) return '위치 미상';
+      if (/prior to entering|arabian gulf|\bag\b|in ag|al.?faw|qatar|jubail|jubayl|port rashid|kharg|uae ttw/.test(l)) return '아라비아만';
+      if (/gulf of oman|khor fakka|sohar|jask|dibba|fujairah/.test(l)) return '오만만';
+      if (/hormuz|khasab|lima|kumzar|musandam|dahit|shishah|cp-/.test(l)) return '호르무즈 해협';
+      if (/oman/.test(l)) return '오만 연안';
+      return '위치 미상';
+    }
+    function kindGroup(k) {
+      k = String(k || '').toUpperCase();
+      if (!k) return '미상';
+      if (k === 'CRUDE OIL TANKER') return '원유선';
+      if (/LPG|LNG/.test(k)) return '가스선';
+      if (/CHEM|PRODUCT|OIL TANKER|ASPHALT|BUNKER|LR-/.test(k)) return '제품·케미컬선';
+      if (/BULK/.test(k)) return '벌크선';
+      if (/CONTAINER/.test(k)) return '컨테이너선';
+      return '기타';
+    }
+
+    function compute(rows) {
+      const vessels = [], incidents = [];
+      for (const r of rows) {
+        const dates = parts(r['Iran Attack']).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+        const types = parts(r['INCIDENT TYPE']), locs = locParts(r.Location, dates.length);
+        const v = {
+          name: r['VESSEL NAME'] || '', irgc: r.IRGC_LIST || '', kind: kindGroup(r.KINDS), size: String(r.SIZE || '').toUpperCase(),
+          manager: r.Manager || '—', sk: /SINOKOR/i.test(r.Owner || ''), attacked: !!r['Iran Attack'], inc: []
+        };
+        dates.forEach((d, i) => {
+          const x = { date: d, month: d.slice(0, 7), type: types[i] || types[0] || '', region: region(locs[i] || locs[0] || ''), sk: v.sk, size: v.size };
+          v.inc.push(x); incidents.push(x);
+        });
+        v.inc.sort((a, b) => a.date.localeCompare(b.date));
+        vessels.push(v);
+      }
+      incidents.sort((a, b) => a.date.localeCompare(b.date));
+      return { vessels, incidents };
+    }
+
+    const pct = (a, n) => n ? Math.round(a / n * 100) + '%' : '—';
+    const group = vs => ({ n: vs.length, a: vs.filter(v => v.attacked).length });
+    const uniq = a => [...new Set(a)];
+    const tip = lines => ` data-tip="${escapeHtml(lines.join('\n'))}"`;
+
+    function bars(rows, max) {
+      return '<div class="an-bars">' + rows.map(r =>
+        `<div class="an-bar"${tip(r.tip)}><span>${escapeHtml(r.label)}</span><span class="t"><i style="width:${max ? (r.value / max * 100).toFixed(1) : 0}%${r.color ? `;--c:${r.color}` : ''}"></i></span><span class="n">${escapeHtml(r.text)}</span></div>`).join('') + '</div>';
+    }
+    const rateBars = rows => bars(rows.map(r => ({
+      label: r.label, value: r.n ? r.a / r.n : 0, color: r.color, text: `${pct(r.a, r.n)} (${r.a}/${r.n})`,
+      tip: [r.label, `등록 ${r.n}척`, `피격 ${r.a}척`]
+    })), 1);
+    const legend = s => `<div class="an-legend">${s.map(x => `<span style="--c:${x.color}">${x.label}</span>`).join('')}</div>`;
+
+    // Monthly columns: stacked (one column per month) or paired (one column per series)
+    function columns(months, series, stacked) {
+      const top = Math.max(1, ...months.map(m => stacked ? series.reduce((s, x) => s + x.of(m), 0) : Math.max(...series.map(x => x.of(m)))));
+      const h = v => `height:${(v / top * 86).toFixed(1)}%`;
+      const cols = months.map(m => {
+        const t = tip([m.replace('-', '년 ') + '월', ...series.map(x => `${x.label} ${x.of(m)}건`)]);
+        const seg = x => x.of(m) ? `<i style="${h(x.of(m))};--c:${x.color}"></i>` : '';
+        return stacked
+          ? `<div class="an-col"${t}><div class="an-stack"><span>${series.reduce((s, x) => s + x.of(m), 0)}</span>${[...series].reverse().map(seg).join('')}</div></div>`
+          : `<div class="an-col an-pair"${t}>${series.map(x => `<div class="an-stack"><span>${x.of(m) || ''}</span>${seg(x)}</div>`).join('')}</div>`;
+      }).join('');
+      const axis = months.map(m => `<span>${+m.slice(5)}월</span>`).join('');
+      return `${legend(series)}<div class="an-cols">${cols}</div><div class="an-axis">${axis}</div>`;
+    }
+    function monthRange(a, b) {
+      const out = [];
+      let y = +a.slice(0, 4), m = +a.slice(5, 7);
+      while (out.length < 240) {
+        const k = `${y}-${String(m).padStart(2, '0')}`;
+        out.push(k);
+        if (k >= b) break;
+        if (++m > 12) { m = 1; y++; }
+      }
+      return out;
+    }
+    const kpi = (k, v, sub) => `<div class="an-kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="k">${sub}</div></div>`;
+
+    function html(rows) {
+      const { vessels, incidents } = compute(rows);
+      if (!incidents.length) return '<p class="an-lead">피격 기록이 없습니다.</p>';
+      const first = incidents[0].date, last = incidents[incidents.length - 1].date, ref = Date.parse(last);
+      const within = (list, a, b) => list.filter(i => { const t = Date.parse(i.date); return t > ref - b * DAY && t <= ref - a * DAY; }).length;
+      const count = f => incidents.filter(f).length;
+      const months = monthRange(first.slice(0, 7), last.slice(0, 7));
+      const all = group(vessels), l30 = within(incidents, 0, 30), p30 = within(incidents, 30, 60);
+      const trend = l30 > p30 ? '늘었습니다' : l30 < p30 ? '줄었습니다' : '같습니다';
+
+      const regions = uniq(incidents.map(i => i.region)).map(g => ({ g, n: count(i => i.region === g) })).sort((a, b) => b.n - a.n);
+      const kinds = uniq(vessels.map(v => v.kind)).map(k => ({ label: k, ...group(vessels.filter(v => v.kind === k)) })).sort((a, b) => b.n - a.n);
+
+      const sk = vessels.filter(v => v.sk), peer = vessels.filter(v => !v.sk && v.size === 'VLCC');
+      const gs = group(sk), gp = group(peer), skInc = incidents.filter(i => i.sk);
+      const diff = Math.round(gs.a / (gs.n || 1) * 100) - Math.round(gp.a / (gp.n || 1) * 100);
+      const vs = diff < 0 ? '낮습니다' : diff > 0 ? '높습니다' : '같은 수준입니다';
+      const mgr = uniq(sk.map(v => v.manager)).map(m => ({ m, s: group(sk.filter(v => v.manager === m)), t: group(vessels.filter(v => v.manager === m)) }))
+        .sort((a, b) => b.s.n - a.s.n || b.s.a - a.s.a);
+      const lastOf = v => v.inc.length ? v.inc[v.inc.length - 1] : null;
+      const fleet = [...sk].sort((a, b) => b.inc.length - a.inc.length || ((lastOf(b) || {}).date || '').localeCompare((lastOf(a) || {}).date || '') || a.name.localeCompare(b.name));
+      const status = n => n > 1 ? `<span class="chip chip-danger">${n}회 피격</span>` : n ? '<span class="chip chip-danger">피격</span>' : '<span class="chip chip-neutral">피격 없음</span>';
+
+      return `
+      <div class="an-part">
+        <h2>최근 30일 피격 ${l30}건, 그 전 30일(${p30}건)보다 ${trend}</h2>
+        <p class="an-lead">${first}부터 ${last}까지 등록 선박 ${all.n}척 중 ${all.a}척이 피격됐고, 피격은 모두 ${incidents.length}건입니다. 가장 많은 해역은 ${escapeHtml(regions[0].g)}으로 ${regions[0].n}건(${pct(regions[0].n, incidents.length)})입니다.</p>
+        <div class="an-kpis">
+          ${kpi('등록 선박', all.n, `IRGC 공식 LIST ${vessels.filter(v => v.irgc === 'O').length}척`)}
+          ${kpi('피격 선박', all.a, `등록 선박의 ${pct(all.a, all.n)}`)}
+          ${kpi('피격 건수', incidents.length, `이란 공격 ${count(i => i.type !== 'US DISABLING')} · 미군 무력화 ${count(i => i.type === 'US DISABLING')}`)}
+          ${kpi('최근 30일', l30, `그 전 30일 ${p30}건`)}
+        </div>
+        <div class="an-card">
+          <h3>월별 피격 건수</h3>
+          ${columns(months, [
+            { label: 'IRAN ATTACK', color: 'var(--c-iran)', of: m => count(i => i.month === m && i.type !== 'US DISABLING') },
+            { label: 'US DISABLING', color: 'var(--c-us)', of: m => count(i => i.month === m && i.type === 'US DISABLING') }
+          ], true)}
+          <p class="an-note">마지막 달은 ${+last.slice(5, 7)}월 ${+last.slice(8)}일까지의 기록입니다.</p>
+        </div>
+        <div class="an-two">
+          <div class="an-card">
+            <h3>해역별 피격 건수</h3>
+            ${bars(regions.map(r => ({ label: r.g, value: r.n, text: `${r.n}건 (${pct(r.n, incidents.length)})`, tip: [r.g, `피격 ${r.n}건`] })), regions[0].n)}
+          </div>
+          <div class="an-card">
+            <h3>선종별 피격률</h3>
+            ${rateBars(kinds)}
+          </div>
+        </div>
+        <div class="an-card">
+          <h3>IRGC 공식 LIST 등재 여부별 피격률</h3>
+          ${rateBars([['O', '등재 (O)'], ['X', '미등재 (X)']].map(([k, label]) => ({ label, ...group(vessels.filter(v => v.irgc === k)) })))}
+          <p class="an-note">미등재 선박은 대부분 피격된 뒤에 등록돼 피격률이 높게 나옵니다. 등재 여부에 따라 위험이 달라진다는 뜻이 아닙니다.</p>
+        </div>
+      </div>
+      ${gs.n ? `<div class="an-part">
+        <h2>당사 선단 ${gs.n}척 중 ${gs.a}척 피격</h2>
+        <p class="an-lead">당사 피격률은 ${pct(gs.a, gs.n)}로, 타사 VLCC(${pct(gp.a, gp.n)})보다 ${vs}. 당사 피격은 모두 ${skInc.length}건으로 전체의 ${pct(skInc.length, incidents.length)}이고, 최근 30일은 ${within(skInc, 0, 30)}건입니다. 두 번 이상 피격된 당사 선박은 ${sk.filter(v => v.inc.length > 1).length}척입니다.</p>
+        <div class="an-two">
+          <div class="an-card">
+            <h3>피격률 비교</h3>
+            ${rateBars([{ label: '당사 선단', ...gs }, { label: '타사 VLCC', color: 'var(--c-other)', ...gp }, { label: 'Watchlist 전체', color: 'var(--c-other)', ...all }])}
+          </div>
+          <div class="an-card">
+            <h3>월별 피격 건수: 당사와 타사 VLCC</h3>
+            ${columns(months, [
+              { label: '당사 선단', color: 'var(--c-iran)', of: m => count(i => i.month === m && i.sk) },
+              { label: '타사 VLCC', color: 'var(--c-other)', of: m => count(i => i.month === m && !i.sk && i.size === 'VLCC') }
+            ], false)}
+          </div>
+        </div>
+        <div class="an-card">
+          <h3>관리사별 피격 현황</h3>
+          <div class="an-scroll"><table>
+            <thead><tr><th>관리사</th><th class="num">당사 선박</th><th class="num">당사 피격</th><th class="num">당사 피격률</th><th class="num">관리 선박 전체</th><th class="num">전체 피격</th><th class="num">전체 피격률</th></tr></thead>
+            <tbody>${mgr.map(r => `<tr><td>${escapeHtml(r.m)}</td><td class="num">${r.s.n}</td><td class="num">${r.s.a}</td><td class="num">${pct(r.s.a, r.s.n)}</td><td class="num">${r.t.n}</td><td class="num">${r.t.a}</td><td class="num">${pct(r.t.a, r.t.n)}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+        <div class="an-card">
+          <h3>당사 선박별 피격 이력</h3>
+          <div class="an-scroll"><table>
+            <thead><tr><th>선명</th><th>상태</th><th>최근 피격일</th><th>최근 피격 해역</th><th>관리사</th><th>IRGC 공식 LIST</th></tr></thead>
+            <tbody>${fleet.map(v => { const l = lastOf(v); return `<tr><td class="name-cell">${escapeHtml(v.name)}</td><td>${status(v.inc.length)}</td><td>${l ? l.date : '—'}</td><td>${l ? escapeHtml(l.region) : '—'}</td><td>${escapeHtml(v.manager)}</td><td>${escapeHtml(v.irgc || '—')}</td></tr>`; }).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>` : ''}`;
+    }
+    return { html };
+  })();
+
+  function renderAnalysis() {
+    if (document.getElementById('viewAnalysis').hidden) return;
+    document.getElementById('analysisBody').innerHTML = state.ready ? Analysis.html(state.vessels) : '<p class="an-lead">데이터를 불러오는 중입니다…</p>';
+  }
+
+  // Views are addressable: #analysis opens the analysis, anything else the register.
+  function showView() {
+    const analysis = location.hash === '#analysis';
+    document.getElementById('viewList').hidden = analysis;
+    document.getElementById('viewAnalysis').hidden = !analysis;
+    document.getElementById('tabList').setAttribute('aria-selected', String(!analysis));
+    document.getElementById('tabAnalysis').setAttribute('aria-selected', String(analysis));
+    if (analysis) renderAnalysis(); else if (!state.editingId) renderTable();
+  }
+  document.getElementById('tabList').addEventListener('click', () => { location.hash = '#watchlist'; });
+  document.getElementById('tabAnalysis').addEventListener('click', () => { location.hash = '#analysis'; });
+  window.addEventListener('hashchange', showView);
+
+  {
+    const body = document.getElementById('analysisBody');
+    const box = document.createElement('div');
+    box.className = 'an-tip';
+    box.hidden = true;
+    document.body.append(box);
+    body.addEventListener('pointermove', (e) => {
+      const el = e.target.closest('[data-tip]');
+      box.hidden = !el;
+      if (!el) return;
+      box.textContent = el.dataset.tip;
+      box.style.left = Math.max(4, Math.min(e.clientX + 14, innerWidth - box.offsetWidth - 8)) + 'px';
+      box.style.top = Math.max(4, Math.min(e.clientY + 14, innerHeight - box.offsetHeight - 8)) + 'px';
+    });
+    body.addEventListener('pointerleave', () => { box.hidden = true; });
+  }
+
   async function init() {
     renderHeader();
     renderTable();
+    showView();
 
     claude.use('downloads').then(d => {
       downloadsApi = d;
@@ -1494,6 +1830,7 @@
       setSyncStatus('실시간 저장소 사용 불가', true);
       state.ready = true;
       renderTable();
+      renderAnalysis();
       document.getElementById('toggleAddBtn').disabled = true;
       return;
     }
@@ -1505,6 +1842,7 @@
       setSyncStatus('Live · synced');
       populateFilterOptions();
       renderTable();
+      renderAnalysis();
     }, (err) => {
       console.error(err);
       setSyncStatus('동기화 오류: ' + err.code, true);
