@@ -2,7 +2,7 @@
 
 Sanctions compliance register of vessels flagged for IRGC-linked ownership, management, or trading exposure, with recorded Iran-area attack incidents.
 
-**378 vessels on record — 139 attacked**
+**380 vessels on record — 141 attacked**
 
 | NO | IRGC 공식 LIST | VESSEL NAME | IMO | KINDS | SIZE | Owner | Owner Location | Manager | Flag | Class | ATTACKED DATE | INCIDENT TYPE | UKMTO | Location | Description | UKMTO REPORT |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -377,10 +377,12 @@ Sanctions compliance register of vessels flagged for IRGC-linked ownership, mana
 | 388 | X | DUBAI ENERGY | 9602928 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | SYNERGY DENMARK | LIBERIA | BV |  |  |  |  |  |  |
 | 389 | X | ECUADOR PROSPERITY | 9315147 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | FLEET SHIP MANAGEMENT | LIBERIA | BV |  |  |  |  |  |  |
 | 390 | X | GERMANY B | 9395317 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | FLEET SHIP MANAGEMENT | LIBERIA | BV |  |  |  |  |  |  |
-| 391 | X | GUINEA BISSAU | 9445473 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | SYNERGY DENMARK | CYPRUS |  |  |  |  |  |  |  |
+| 391 | X | GUINEA BISSAU | 9445473 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | SYNERGY DENMARK | CYPRUS | KR |  |  |  |  |  |  |
 | 392 | X | MALTA PROSPERITY | 9389033 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | FLEET SHIP MANAGEMENT | LIBERIA | BV |  |  |  |  |  |  |
 | 393 | X | MONGOLIA PROSPERITY | 9384617 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | FLEET SHIP MANAGEMENT | LIBERIA | NK |  |  |  |  |  |  |
 | 394 | X | MOROCCO PROSPERITY | 9597252 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | FLEET SHIP MANAGEMENT | LIBERIA | BV |  |  |  |  |  |  |
 | 395 | X | PALAU PROSPERITY | 9385037 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | SYNERGY DENMARK | LIBERIA | ABS |  |  |  |  |  |  |
 | 396 | X | SOUTH AFRICA PROSPERITY | 9526461 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | COLUMBIA SHIP MANAGEMENT | LIBERIA | BV |  |  |  |  |  |  |
 | 397 | X | SUDAN PROSPERITY | 9395290 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | ANGLO-EASTERN SHIP MANAGEMENT | LIBERIA | BV |  |  |  |  |  |  |
+| 398 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-16 | IRAN ATTACK | 248-26 | 96NM east of Ras Al Khafji, Saudi Arabia<br>(Arabian Gulf) | UKMTO has received a report of an incident 96NM east of Ras Al Khafji, Saudi Arabia. The Company Security Officer for a Tanker has reported being struck by an unknown projectile on the port quarter which has started a fire in the engine room. | [248-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_248-26.pdf) |
+| 399 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-16 | IRAN ATTACK | 251-26 | Near the port of Basra, Iraq<br>(Arabian Gulf) | UKMTO has received a time-late report of an incident near the port of Basra. A verified source has reported a Tanker was struck by unknown projectile. The status of the crew is unconfirmed and there has been no reported environmental impact. | [251-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_251-26.pdf) |
