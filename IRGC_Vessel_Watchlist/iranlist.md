@@ -2,7 +2,7 @@
 
 Sanctions compliance register of vessels flagged for IRGC-linked ownership, management, or trading exposure, with recorded Iran-area attack incidents.
 
-**380 vessels on record — 141 attacked**
+**381 vessels on record — 142 attacked**
 
 | NO | IRGC 공식 LIST | VESSEL NAME | IMO | KINDS | SIZE | Owner | Owner Location | Manager | Flag | Class | ATTACKED DATE | INCIDENT TYPE | UKMTO | Location | Description | UKMTO REPORT |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -386,3 +386,4 @@ Sanctions compliance register of vessels flagged for IRGC-linked ownership, mana
 | 397 | X | SUDAN PROSPERITY | 9395290 | CRUDE OIL TANKER | VLCC | SINOKOR GROUP | KOREA | ANGLO-EASTERN SHIP MANAGEMENT | LIBERIA | BV |  |  |  |  |  |  |
 | 398 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-16 | IRAN ATTACK | 248-26 | 96NM east of Ras Al Khafji, Saudi Arabia<br>(Arabian Gulf) | UKMTO has received a report of an incident 96NM east of Ras Al Khafji, Saudi Arabia. The Company Security Officer for a Tanker has reported being struck by an unknown projectile on the port quarter which has started a fire in the engine room. | [248-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_248-26.pdf) |
 | 399 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-16 | IRAN ATTACK | 251-26 | Near the port of Basra, Iraq<br>(Arabian Gulf) | UKMTO has received a time-late report of an incident near the port of Basra. A verified source has reported a Tanker was struck by unknown projectile. The status of the crew is unconfirmed and there has been no reported environmental impact. | [251-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_251-26.pdf) |
+| 400 |  | UNKNOWN |  |  |  |  |  |  |  |  | 2026-12-16 | SUSPICIOUS ACTIVITY | 249-26 | Fujairah anchorage, UAE<br>(Gulf of Oman) | UKMTO has received multiple reports from verified sources of an incident within the Fujairah anchorage, United Arab Emirates. Vessels have reported debris from unknown projectiles falling onto their deck, causing minor damage. | [249-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_249-26.pdf) |
