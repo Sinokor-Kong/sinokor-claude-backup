@@ -2,7 +2,7 @@
 
 Sanctions compliance register of vessels flagged for IRGC-linked ownership, management, or trading exposure, with recorded Iran-area attack incidents.
 
-**382 vessels on record — 144 attacked**
+**383 vessels on record — 145 attacked**
 
 | NO | IRGC 공식 LIST | VESSEL NAME | IMO | KINDS | SIZE | Owner | Owner Location | Manager | Flag | Class | ATTACKED DATE | INCIDENT TYPE | UKMTO | Location | Description | UKMTO REPORT |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -388,3 +388,4 @@ Sanctions compliance register of vessels flagged for IRGC-linked ownership, mana
 | 399 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-16 | IRAN ATTACK | 251-26 | Near the port of Basra, Iraq<br>(Arabian Gulf) | UKMTO has received a time-late report of an incident near the port of Basra. A verified source has reported a Tanker was struck by unknown projectile. The status of the crew is unconfirmed and there has been no reported environmental impact. | [251-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_251-26.pdf) |
 | 400 |  | UNKNOWN |  |  |  |  |  |  |  |  | 2026-12-16 | IRAN ATTACK | 249-26 | Fujairah anchorage, UAE<br>(Gulf of Oman) | UKMTO has received multiple reports from verified sources of an incident within the Fujairah anchorage, United Arab Emirates. Vessels have reported debris from unknown projectiles falling onto their deck, causing minor damage. | [249-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_249-26.pdf) |
 | 401 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-16 | IRAN ATTACK | 252-26 | Strait of Hormuz | UKMTO has received a report of an incident within the Strait of Hormuz. The Master has reported that the Tanker was struck by unknown projectile whilst transiting outbound through the Strait of Hormuz. All crew are safe and accounted for, there is no report of environmental impact. | [252-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_252-26.pdf) |
+| 402 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-15 | IRAN ATTACK | 253-26 | South of Basra, Iraq<br>(Arabian Gulf) | UKMTO has received a time-late report of an incident south of Basra, Iraq. A verified source has confirmed a tanker was struck by an unknown projectile. The crew have been reported as safe and accounted for, however the status of the vessel is unconfirmed. No environmental impact has been reported. | [253-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_253-26.pdf) |
