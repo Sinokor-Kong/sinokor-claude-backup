@@ -665,7 +665,7 @@
   .an-card { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; box-shadow: var(--shadow); padding: 18px 20px; display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
 
   .an-bars { display: grid; gap: 9px; }
-  .an-bar { display: grid; grid-template-columns: 118px minmax(0, 1fr) 108px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .an-bar { display: grid; grid-template-columns: 118px minmax(0, 1fr) var(--n, 108px); gap: 10px; align-items: center; font-size: 13.5px; }
   .an-bar .t { height: 16px; }
   .an-bar .t i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--c, var(--c-iran)); }
   .an-bar .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -700,7 +700,7 @@
     .an-kpi:nth-child(odd) { border-left: 0; }
     .an-kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
     .an-card { padding: 16px 14px; }
-    .an-bar { grid-template-columns: 96px minmax(0, 1fr) 102px; gap: 8px; font-size: 13px; }
+    .an-bar { grid-template-columns: 96px minmax(0, 1fr) var(--n, 102px); gap: 8px; font-size: 13px; }
     .an-cols { height: 190px; }
   }
 
@@ -1652,8 +1652,8 @@
         `<div class="an-bar"${tip(r.tip)}><span>${escapeHtml(r.label)}</span><span class="t"><i style="width:${max ? (r.value / max * 100).toFixed(1) : 0}%${r.color ? `;--c:${r.color}` : ''}"></i></span><span class="n">${escapeHtml(r.text)}</span></div>`).join('') + '</div>';
     }
     const rateBars = rows => bars(rows.map(r => ({
-      label: r.label, value: r.n ? r.a / r.n : 0, color: r.color, text: `${pct(r.a, r.n)} (${r.a}/${r.n})`,
-      tip: [r.label, `등록 ${r.n}척`, `피격 ${r.a}척`]
+      label: r.label, value: r.n ? r.a / r.n : 0, color: r.color, text: `${pct(r.a, r.n)} (${r.a}/${r.n})${r.hits == null ? '' : ` · ${r.hits}건`}`,
+      tip: [r.label, `등록 ${r.n}척`, `피격 ${r.a}척`, ...(r.hits == null ? [] : [`피격 건수 ${r.hits}건`])]
     })), 1);
     const legend = s => `<div class="an-legend">${s.map(x => `<span style="--c:${x.color}">${x.label}</span>`).join('')}</div>`;
 
@@ -1701,6 +1701,8 @@
       const shareBars = rows => bars(rows.map(r => ({ label: r.g, value: r.n, text: `${r.n}건 (${pct(r.n, iran.length)})`, tip: [r.g, `IRAN ATTACK ${iran.length}건 중 ${r.n}건`] })), rows.length ? rows[0].n : 0);
 
       const sk = vessels.filter(v => v.sk), peer = vessels.filter(v => !v.sk && v.size === 'VLCC');
+      // ships on the official IRGC list, with the number of attacks on them
+      const listed = vs => { const o = vs.filter(v => v.irgc === 'O'); return { ...group(o), hits: o.reduce((n, v) => n + v.inc.length, 0) }; };
       const gs = group(sk), gp = group(peer), skInc = incidents.filter(i => i.sk);
       const diff = Math.round(gs.a / (gs.n || 1) * 100) - Math.round(gp.a / (gp.n || 1) * 100);
       const vs = diff < 0 ? '낮습니다' : diff > 0 ? '높습니다' : '같은 수준입니다';
@@ -1740,9 +1742,9 @@
             ${shareBars(kinds)}
           </div>
         </div>
-        <div class="an-card">
-          <h3>IRGC 공식 LIST 등재 선박 피격률</h3>
-          ${rateBars([{ label: '등재 선박', ...group(vessels.filter(v => v.irgc === 'O')) }])}
+        <div class="an-card" style="--n:140px">
+          <h3>IRGC 공식 LIST 등재 선박 피격률과 피격 건수</h3>
+          ${rateBars([{ label: '등재 선박 전체', color: 'var(--c-other)', ...listed(vessels) }, { label: '당사 등재 선박', ...listed(sk) }])}
         </div>
       </div>
       ${gs.n ? `<div class="an-part">
