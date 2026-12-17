@@ -891,7 +891,7 @@
         <li>최근 30일: 마지막 피격 기록일부터 거꾸로 30일입니다. 그 전 30일은 31~60일 전입니다.</li>
         <li>해역: Location에 적힌 지명으로 나눕니다. 오만만은 Gulf of Oman, Khor Fakkan, Fujairah, Dibba, Sohar, Jask이고, 아라비아만은 Arabian Gulf(AG)와 해협 진입 전, Al Faw, Qatar, Jubail, Port Rashid, Kharg입니다. "off Oman"처럼 해역을 특정할 수 없으면 오만 연안으로 셉니다.</li>
         <li>선종: LPG와 LNG는 가스선, 제품·케미컬·아스팔트·벙커 탱커는 제품·케미컬선으로 묶습니다. 기타는 지원선, TUG, DHOW와 선종이 TANKER로만 적힌 선박입니다.</li>
-        <li>당사 선단: Owner가 SINOKOR인 선박입니다.</li>
+        <li>당사 선단: Owner가 SINOKOR인 선박입니다. 당사 선박별 피격 이력 표에서는 관리사가 ADNOC인 선박을 제외합니다.</li>
       </ul>
     </details>
   </section>
@@ -1707,7 +1707,7 @@
       const mgr = uniq(sk.map(v => v.manager)).map(m => ({ m, s: group(sk.filter(v => v.manager === m)), t: group(vessels.filter(v => v.manager === m)) }))
         .sort((a, b) => b.s.n - a.s.n || b.s.a - a.s.a);
       const lastOf = v => v.inc.length ? v.inc[v.inc.length - 1] : null;
-      const fleet = [...sk].sort((a, b) => ((lastOf(b) || {}).date || '').localeCompare((lastOf(a) || {}).date || '') || a.name.localeCompare(b.name));
+      const fleet = sk.filter(v => !/ADNOC/i.test(v.manager)).sort((a, b) => ((lastOf(b) || {}).date || '').localeCompare((lastOf(a) || {}).date || '') || a.name.localeCompare(b.name));
       // one line per attack; the date is shown only when there are several
       const summary = v => v.inc.map(x => `<div>${v.inc.length > 1 ? `<b>${+x.date.slice(5, 7)}/${+x.date.slice(8)}</b> ` : ''}${escapeHtml(x.sum || '—')}</div>`).join('') || '—';
       const status = n => n > 1 ? `<span class="chip chip-danger">${n}회 피격</span>` : n ? '<span class="chip chip-danger">피격</span>' : '<span class="chip chip-neutral">피격 없음</span>';
