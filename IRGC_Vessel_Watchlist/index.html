@@ -665,11 +665,12 @@
   .an-card { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; box-shadow: var(--shadow); padding: 18px 20px; display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
 
   .an-bars { display: grid; gap: 9px; }
-  .an-bar { display: grid; grid-template-columns: 118px minmax(0, 1fr) var(--n, 108px); gap: 10px; align-items: center; font-size: 13.5px; }
+  .an-bar { display: grid; grid-template-columns: var(--l, 118px) minmax(0, 1fr) var(--n, 108px); gap: 10px; align-items: center; font-size: 13.5px; }
   .an-bar .t { height: 16px; }
   .an-bar .t i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--c, var(--c-iran)); }
   .an-bar .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .an-bar:hover { background: var(--surface-2); }
+  .an-bar > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .an-cols { display: flex; align-items: stretch; gap: 2px; height: 230px; border-bottom: 1px solid var(--line-strong); }
   .an-col { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; align-items: flex-end; gap: 2px; }
@@ -700,7 +701,7 @@
     .an-kpi:nth-child(odd) { border-left: 0; }
     .an-kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
     .an-card { padding: 16px 14px; }
-    .an-bar { grid-template-columns: 96px minmax(0, 1fr) var(--n, 102px); gap: 8px; font-size: 13px; }
+    .an-bar { grid-template-columns: var(--l-m, 96px) minmax(0, 1fr) var(--n, 102px); gap: 8px; font-size: 13px; }
     .an-cols { height: 190px; }
   }
 
@@ -890,6 +891,7 @@
         <li>해역별·선종별 비율: IRAN ATTACK만 집계합니다. 해당 해역 또는 선종의 건수를 전체 IRAN ATTACK 건수로 나눈 값입니다.</li>
         <li>최근 30일: 마지막 피격 기록일부터 거꾸로 30일입니다. 그 전 30일은 31~60일 전입니다.</li>
         <li>해역: Location에 적힌 지명으로 나눕니다. 오만만은 Gulf of Oman, Khor Fakkan, Fujairah, Dibba, Sohar, Jask이고, 아라비아만은 Arabian Gulf(AG)와 해협 진입 전, Al Faw, Qatar, Jubail, Port Rashid, Kharg입니다. "off Oman"처럼 해역을 특정할 수 없으면 오만 연안으로 셉니다.</li>
+        <li>선주사별·국가별: IRAN ATTACK만 집계합니다. 국가는 선주 국가(Owner Location)이고, 선주나 국가가 비어 있는 기록(UNKNOWN 선박 등)은 미상으로 셉니다. 건수가 많은 순으로 12곳을 보여 주고 나머지는 그 외로 묶습니다. 막대에 마우스를 올리면 등록 선박 중 피격 선박 수가 나옵니다.</li>
         <li>선종: LPG와 LNG는 가스선, 제품·케미컬·아스팔트·벙커 탱커는 제품·케미컬선으로 묶습니다. 기타는 지원선, TUG, DHOW와 선종이 TANKER로만 적힌 선박입니다.</li>
         <li>당사 선단: Owner가 SINOKOR인 선박입니다. 당사 선박별 피격 이력 표에서는 관리사가 ADNOC인 선박을 제외합니다.</li>
       </ul>
@@ -1629,10 +1631,12 @@
         const types = parts(r['INCIDENT TYPE']), locs = locParts(r.Location, dates.length), sums = parts(r.SUMMARY_KO);
         const v = {
           name: r['VESSEL NAME'] || '', irgc: r.IRGC_LIST || '', kind: kindGroup(r.KINDS), size: String(r.SIZE || '').toUpperCase(),
-          manager: r.Manager || '—', sk: /SINOKOR/i.test(r.Owner || ''), attacked: !!r['Iran Attack'], inc: []
+          manager: r.Manager || '—', sk: /SINOKOR/i.test(r.Owner || ''), attacked: !!r['Iran Attack'], inc: [],
+          owner: String(r.Owner || '').trim().toUpperCase() || '미상',
+          country: (c => !c || c === 'UNKNOWN' ? '미상' : c)(String(r['Owner Location'] || '').trim().toUpperCase())
         };
         dates.forEach((d, i) => {
-          const x = { date: d, month: d.slice(0, 7), type: types[i] || types[0] || '', region: region(locs[i] || locs[0] || ''), sk: v.sk, size: v.size, kind: v.kind, sum: sums[i] || '' };
+          const x = { date: d, month: d.slice(0, 7), type: types[i] || types[0] || '', region: region(locs[i] || locs[0] || ''), sk: v.sk, size: v.size, kind: v.kind, sum: sums[i] || '', owner: v.owner, country: v.country };
           v.inc.push(x); incidents.push(x);
         });
         v.inc.sort((a, b) => a.date.localeCompare(b.date));
@@ -1697,6 +1701,21 @@
       const shares = key => uniq(iran.map(i => i[key])).map(g => ({ g, n: iran.filter(i => i[key] === g).length })).sort((a, b) => b.n - a.n);
       const regions = shares('region'), kinds = shares('kind');
 
+      // owner / owner country: Iranian attacks, top 12 and the rest folded into one row
+      const byGroup = key => {
+        const rows = shares(key).map(r => { const vs = vessels.filter(v => v[key] === r.g); return { ...r, reg: vs.length, hit: vs.filter(v => v.inc.some(x => x.type !== 'US DISABLING')).length }; })
+          .sort((a, b) => b.n - a.n || (a.g === '미상') - (b.g === '미상') || a.g.localeCompare(b.g));
+        return rows.length > 12 ? [...rows.slice(0, 12), { g: `그 외 ${rows.length - 12}곳`, n: rows.slice(12).reduce((s, r) => s + r.n, 0), rest: true }] : rows;
+      };
+      const groupBars = all => {
+        const rows = all.filter(r => !r.rest), rest = all.find(r => r.rest);
+        return bars(rows.map(r => ({
+          label: r.g, value: r.n, text: `${r.n}건 (${pct(r.n, iran.length)})`,
+          tip: [r.g, `IRAN ATTACK ${iran.length}건 중 ${r.n}건`, `등록 ${r.reg}척 중 ${r.hit}척 피격 (${pct(r.hit, r.reg)})`]
+        })), rows.length ? rows[0].n : 0) + (rest ? `<p class="an-note">${rest.g}: ${rest.n}건 (${pct(rest.n, iran.length)})</p>` : '');
+      };
+      const owners = byGroup('owner'), countries = byGroup('country');
+
       // share: Iranian attacks in the group / all Iranian attacks
       const shareBars = rows => bars(rows.map(r => ({ label: r.g, value: r.n, text: `${r.n}건 (${pct(r.n, iran.length)})`, tip: [r.g, `IRAN ATTACK ${iran.length}건 중 ${r.n}건`] })), rows.length ? rows[0].n : 0);
 
@@ -1740,6 +1759,16 @@
           <div class="an-card">
             <h3>선종별 피격 비율 (IRAN ATTACK)</h3>
             ${shareBars(kinds)}
+          </div>
+        </div>
+        <div class="an-two" style="--l:200px;--l-m:120px">
+          <div class="an-card">
+            <h3>선주사별 피격 현황 (IRAN ATTACK)</h3>
+            ${groupBars(owners)}
+          </div>
+          <div class="an-card">
+            <h3>국가별 피격 현황 (IRAN ATTACK, 선주 국가)</h3>
+            ${groupBars(countries)}
           </div>
         </div>
         <div class="an-card" style="--n:140px">
