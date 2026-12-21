@@ -396,9 +396,10 @@
     letter-spacing: 0.07em;
     text-transform: uppercase;
     text-align: left;
-    padding: 11px 14px;
-    white-space: normal;
-    word-break: break-word;
+    padding: 9px 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     z-index: 1;
   }
 
@@ -775,7 +776,6 @@
     <div class="masthead-left">
       <div class="eyebrow">Sanctions Compliance Register</div>
       <h1>IRGC Vessel Watchlist</h1>
-      <div class="sub">Working register of vessels flagged for IRGC-linked ownership, management, or trading exposure, with recorded Iran-area attack incidents. Edit entries or add new vessels directly below.</div>
     </div>
     <div class="masthead-right">
       <div class="storage-note" id="syncStatus">Connecting…</div>
@@ -911,22 +911,22 @@
 
   const COLUMNS = [
     { key: 'NO', label: 'No.', mono: true, numeric: true, right: true, width: '3%' },
-    { key: 'IRGC_LIST', label: 'IRGC 공식 LIST', chips: IRGC_CHIPS, width: '3%' },
-    { key: 'VESSEL NAME', label: 'Vessel Name', name: true, width: '9%' },
+    { key: 'IRGC_LIST', label: 'IRGC 공식 LIST', short: 'IRGC', chips: IRGC_CHIPS, width: '4%' },
+    { key: 'VESSEL NAME', label: 'Vessel Name', short: 'Vessel', name: true, width: '9%' },
     { key: 'IMO', label: 'IMO', mono: true, numeric: true, right: true, width: '6%' },
     { key: 'KINDS', label: 'Kind', width: '5%' },
     { key: 'SIZE', label: 'Size', mono: true, width: '4%' },
     { key: 'Owner', label: 'Owner', wrap: true, width: '11%' },
-    { key: 'Owner Location', label: 'Owner Location', width: '6%' },
+    { key: 'Owner Location', label: 'Owner Location', short: 'Owner Loc.', width: '6%' },
     { key: 'Manager', label: 'Manager', wrap: true, width: '10%' },
     { key: 'Flag', label: 'Flag', width: '6%' },
     { key: 'Class', label: 'Class', mono: true, width: '4%' },
-    { key: 'Iran Attack', label: 'Attacked Date', attack: true, width: '8%' },
-    { key: 'INCIDENT TYPE', label: 'Incident Type', chips: INCIDENT_CHIPS, width: '6%' },
+    { key: 'Iran Attack', label: 'Attacked Date', short: 'Attacked', attack: true, width: '8%' },
+    { key: 'INCIDENT TYPE', label: 'Incident Type', short: 'Type', chips: INCIDENT_CHIPS, width: '6%' },
     { key: 'UKMTO', label: 'UKMTO', mono: true, width: '5%' },
     { key: 'Location', label: 'Location', wrap: true, width: '9%' },
-    { key: 'Description', label: 'Description', wrap: true, desc: true, width: '8%' },
-    { key: 'UKMTO REPORT', label: 'UKMTO Report', link: true, width: '6%' }
+    { key: 'Description', label: 'Description', short: 'Desc.', wrap: true, desc: true, width: '8%' },
+    { key: 'UKMTO REPORT', label: 'UKMTO Report', short: 'Report', link: true, width: '6%' }
   ];
 
   const ACTIONS_WIDTH = '6%';
@@ -1019,7 +1019,8 @@
     row.innerHTML = COLUMNS.map(c => {
       const active = state.sort.key === c.key;
       const arrow = active ? (state.sort.dir === 'asc' ? '▲' : '▼') : '';
-      return `<th style="width:${c.width}" class="sortable${active ? ' sorted' : ''}" data-sort-key="${escapeHtml(c.key)}">${escapeHtml(c.label)}${arrow ? ` <span class="sort-arrow">${arrow}</span>` : ''}</th>`;
+      // header shows the short name (full name on hover); the edit form and Excel export keep c.label
+      return `<th style="width:${c.width}" class="sortable${active ? ' sorted' : ''}" title="${escapeHtml(c.label)}" data-sort-key="${escapeHtml(c.key)}">${escapeHtml(c.short || c.label)}${arrow ? ` <span class="sort-arrow">${arrow}</span>` : ''}</th>`;
     }).join('') + `<th style="width:${ACTIONS_WIDTH}; text-align:right;">Actions</th>`;
 
     row.querySelectorAll('th.sortable').forEach(th => {
