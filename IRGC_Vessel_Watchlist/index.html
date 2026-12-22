@@ -479,6 +479,9 @@
     display: inline-block;
   }
 
+  /* 휴대폰 전용 (접힌 목록 머리줄 · 빠른 필터): PC에서는 숨김 */
+  td.m-sum, .m-quick { display: none; }
+
   .attack-pill {
     display: inline-flex;
     align-items: center;
@@ -614,7 +617,51 @@
   @media (max-width: 640px) {
     .masthead { align-items: flex-start; }
     .masthead-right { width: 100%; justify-content: space-between; }
-    table { min-width: 900px; }
+    /* 휴대폰: 선박 한 척 = 카드 한 장 (선명 위, "항목  값" 줄, '—' 칸 숨김). 항목명은 labelCells()가 머리글에서 붙임.
+       No. 칸은 숨기고, 정렬은 PC 화면(머리글 클릭)에서 */
+    .wrap { padding: 12px 12px 40px; }
+    .filter-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+    .filter-field { min-width: 0; }
+    .filter-field select { width: 100%; }
+    #clearFiltersBtn { grid-column: 1 / -1; justify-content: center; }
+    .table-shell { background: none; border: 0; box-shadow: none; overflow: visible; }
+    .table-scroll { max-height: none; overflow: visible; }
+    .table-scroll table, .table-scroll tbody { display: block; }
+    .table-scroll thead { display: none; }
+    .table-scroll tbody tr { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; box-shadow: var(--shadow); }
+    .table-scroll tbody tr.row-pending-edit { background: var(--info-soft); }
+    .table-scroll tbody tr.editing { background: var(--accent-soft); }
+    .table-scroll td { display: flow-root; padding: 5px 0; border-top: 1px solid var(--line); text-align: right; font-size: 13px; }
+    .table-scroll td::before { content: attr(data-l); float: left; margin-right: 14px; padding-top: 2px; font: 600 10.5px "IBM Plex Mono", monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-dim); text-align: left; font-style: normal; text-decoration: none; }
+    .table-scroll td:first-child { display: none; }
+    .table-scroll td.name-cell { order: -1; border-top: 0; text-align: left; font-size: 15px; padding-bottom: 6px; }
+    .table-scroll td.name-cell::before { display: none; }
+    .table-scroll td.nil { display: none; }
+    .table-scroll td > div[style] { align-items: flex-end !important; }
+    .table-scroll td.desc-cell { text-align: left; }
+    .table-scroll td.desc-cell::before { float: none; display: block; margin-bottom: 2px; }
+    .table-scroll td.actions-cell { order: 99; position: static; box-shadow: none; background: none !important; }
+    .table-scroll td.actions-cell::before { display: none; }
+    .table-scroll tr.editing td { text-align: left; }
+    .table-scroll tr.editing td::before { float: none; display: block; margin-bottom: 3px; }
+    .table-scroll tr.editing td input, .table-scroll tr.editing td textarea { width: 100%; min-width: 0; }
+    .table-scroll tr.editing td.actions-cell { text-align: right; }
+    /* 접힌 목록: 처음엔 2줄 머리줄(선명 · 최근 피격 / 종류 · 크기 · 기국 · IRGC)만, 누르면 전체 카드 */
+    .table-scroll td.m-sum { display: block; order: -2; border-top: 0; padding: 2px 0; text-align: left; cursor: pointer; }
+    .table-scroll td.m-sum::before { display: none; }
+    .m-l1 { display: flex; align-items: center; gap: 8px; }
+    .m-name { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+    .m-car { color: var(--ink-faint); font-size: 12px; }
+    .m-l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 12.5px; color: var(--ink-dim); }
+    .table-scroll tbody tr:not(.m-open):not(.editing) { margin-bottom: 6px; padding: 8px 12px; box-shadow: none; }
+    .table-scroll tbody tr:not(.m-open):not(.editing) > td:not(.m-sum) { display: none; }
+    .table-scroll tr.m-open td.m-sum { padding-bottom: 6px; }
+    .table-scroll tr.m-open td.name-cell { display: none; }
+    /* 빠른 필터 */
+    .m-quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; }
+    .m-quick button { flex: none; font: 600 13px "Public Sans", sans-serif; color: var(--ink-dim); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+    .m-quick button span { margin-left: 5px; font: 500 12px "IBM Plex Mono", monospace; }
+    .m-quick button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
   }
 
   /* ---------- views (tabs) and threat analysis ---------- */
@@ -820,6 +867,7 @@
     </div>
   </div>
 
+  <div class="m-quick" id="mQuick" role="group" aria-label="빠른 필터"></div>
   <div class="filter-bar">
     <div class="filter-field">
       <label for="filterIrgc">IRGC 공식 LIST</label>
@@ -958,6 +1006,7 @@
     sort: { key: null, dir: 'asc' },
     editingId: null,
     expandedDesc: new Set(),
+    mOpen: new Set(),
     pending: { edits: {}, deletes: new Set() }
   };
 
@@ -1091,6 +1140,8 @@
     emptyEl.style.display = filtered.length ? 'none' : 'block';
 
     tbody.innerHTML = filtered.map((v, idx) => rowHtml(v, idx + 1)).join('');
+    labelCells(tbody);
+    renderQuick();
 
     tbody.querySelectorAll('td.desc-cell:not(.expanded) .desc-text').forEach(el => {
       if (el.scrollHeight > el.clientHeight + 1) {
@@ -1099,6 +1150,44 @@
     });
 
     updatePendingBar();
+  }
+
+  // 휴대폰 카드용: 각 칸에 머리글 이름(data-l, 전체 이름)을 붙이고, 빈 칸('—')은 nil 로 표시 (PC 화면에는 영향 없음)
+  function labelCells(tbody) {
+    const heads = [...document.querySelectorAll('#headerRow th')].map(th => th.title || th.textContent.trim());
+    for (const tr of tbody.rows) {
+      [...tr.cells].forEach((td, j) => {
+        td.dataset.l = heads[j] || '';
+        if (!tr.classList.contains('editing') && !td.classList.contains('actions-cell') && /^[—-]?$/.test(td.textContent.trim())) td.classList.add('nil');
+      });
+    }
+  }
+
+  // 휴대폰 빠른 필터: IRGC 공식 LIST · Attack Status · Vessel Name 선택칸을 한 번에 맞춤 (Kind · Flag 선택은 유지)
+  const QUICK = [
+    ['all', '전체', {}, () => true],
+    ['attacked', '피격', { attack: 'attacked' }, v => !!v['Iran Attack']],
+    ['irgcO', 'IRGC O', { irgc: 'O' }, v => v['IRGC_LIST'] === 'O'],
+    ['unknown', 'UNKNOWN', { name: 'unknown' }, v => String(v['VESSEL NAME'] || '').trim().toUpperCase() === 'UNKNOWN']
+  ];
+  function renderQuick() {
+    const f = state.filters;
+    document.getElementById('mQuick').innerHTML = QUICK.map(([k, t, p, test]) => {
+      const on = (p.irgc || '') === f.irgc && (p.attack || '') === f.attack && (p.name || '') === f.name;
+      return `<button type="button" data-quick="${k}" aria-pressed="${on}">${t}<span>${state.vessels.filter(test).length}</span></button>`;
+    }).join('');
+  }
+
+  // 휴대폰 접힌 목록의 머리줄: 선명 · 최근 피격일(여러 건이면 건수) / 종류 · 크기 · 기국 · IRGC O
+  function mSumHtml(dv, open) {
+    const name = String(dv['VESSEL NAME'] || '').trim() || '—';
+    const atk = String(dv['Iran Attack'] || '').split('\n').map(l => l.replace(CIRCLED_NUM_RE, '').trim()).filter(Boolean);
+    const last = atk.slice().sort().pop();
+    const meta = [dv['KINDS'], dv['SIZE'], dv['Flag']].filter(Boolean).map(escapeHtml).join(' · ');
+    return `<td class="m-sum" data-action="m-toggle"><div class="m-l1"><span class="m-name">${escapeHtml(name)}</span>` +
+      (last ? `<span class="attack-pill">${iconWarn()}${escapeHtml(last)}${atk.length > 1 ? ` · ${atk.length}건` : ''}</span>` : '') +
+      `<span class="m-car">${open ? '▲' : '▼'}</span></div>` +
+      `<div class="m-l2"><span>${meta}</span>${dv['IRGC_LIST'] === 'O' ? '<span class="chip chip-good">IRGC O</span>' : ''}</div></td>`;
   }
 
   function pendingEditCount() { return Object.keys(state.pending.edits).length; }
@@ -1208,8 +1297,9 @@
           <button class="icon-btn danger" title="Delete" data-action="delete">${iconTrash()}</button>
         </td>`;
 
-    const rowCls = [isPendingDelete ? 'row-pending-delete' : '', pendingEdit && !isPendingDelete ? 'row-pending-edit' : ''].filter(Boolean).join(' ');
-    return `<tr data-id="${v._id}"${rowCls ? ` class="${rowCls}"` : ''}>${cells}${actions}</tr>`;
+    const mOpen = state.mOpen.has(v._id);
+    const rowCls = [isPendingDelete ? 'row-pending-delete' : '', pendingEdit && !isPendingDelete ? 'row-pending-edit' : '', mOpen ? 'm-open' : ''].filter(Boolean).join(' ');
+    return `<tr data-id="${v._id}"${rowCls ? ` class="${rowCls}"` : ''}>${cells}${actions}${mSumHtml(dv, mOpen)}</tr>`;
   }
 
   function iconPencil() {
@@ -1232,6 +1322,15 @@
   }
 
   document.getElementById('tableBody').addEventListener('click', (e) => {
+    const mSum = e.target.closest('td[data-action="m-toggle"]');
+    if (mSum) {
+      const id = mSum.closest('tr').dataset.id;
+      if (state.mOpen.has(id)) state.mOpen.delete(id);
+      else state.mOpen.add(id);
+      renderTable();
+      return;
+    }
+
     const descCell = e.target.closest('td[data-action="toggle-desc"]');
     if (descCell) {
       const id = descCell.closest('tr').dataset.id;
@@ -1326,6 +1425,17 @@
 
   document.getElementById('filterName').addEventListener('change', (e) => {
     state.filters.name = e.target.value;
+    renderTable();
+  });
+
+  document.getElementById('mQuick').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-quick]');
+    if (!b) return;
+    const p = QUICK.find(q => q[0] === b.dataset.quick)[2];
+    Object.assign(state.filters, { irgc: p.irgc || '', attack: p.attack || '', name: p.name || '' });
+    document.getElementById('filterIrgc').value = state.filters.irgc;
+    document.getElementById('filterAttack').value = state.filters.attack;
+    document.getElementById('filterName').value = state.filters.name;
     renderTable();
   });
 
