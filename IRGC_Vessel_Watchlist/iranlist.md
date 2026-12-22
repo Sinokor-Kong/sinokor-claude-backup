@@ -2,7 +2,7 @@
 
 Sanctions compliance register of vessels flagged for IRGC-linked ownership, management, or trading exposure, with recorded Iran-area attack incidents.
 
-**385 vessels on record — 148 attacked**
+**386 vessels on record — 149 attacked**
 
 | NO | IRGC 공식 LIST | VESSEL NAME | IMO | KINDS | SIZE | Owner | Owner Location | Manager | Flag | Class | ATTACKED DATE | INCIDENT TYPE | UKMTO | Location | Description | UKMTO REPORT |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -391,3 +391,4 @@ Sanctions compliance register of vessels flagged for IRGC-linked ownership, mana
 | 404 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-20 | IRAN ATTACK | 255-26 | 22.5NM south of Al Faw, Iraq<br>(Arabian Gulf) | UKMTO has received a report of an incident 22.5NM south of Al Faw, Iraq. A third-party has reported a distress call from a tanker stating that they have been struck by an unknown projectile causing damage to the vessel. No casualties are reported at this time. | [255-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_255-26.pdf) |
 | 405 |  | UNKNOWN |  | BULK |  |  |  |  |  |  | 2026-12-20 | IRAN ATTACK | 256-26 | Strait of Hormuz | UKMTO has received a report of an incident within the Strait of Hormuz. The Master of a bulk carrier reports being struck by an unknown projectile on the starboard quarter, which has started a fire. | [256-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_256-26.pdf) |
 | 406 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-20 | IRAN ATTACK | 257-26 | Strait of Hormuz | UKMTO has received a report of an incident within the Strait of Hormuz. The Master of a Tanker reports being struck by an unknown projectile on the bow, causing a fire that has been extinguished. There are no reported casualties or environmental impact. | [257-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_257-26.pdf) |
+| 407 |  | UNKNOWN |  | TANKER |  |  |  |  |  |  | 2026-12-21 | IRAN ATTACK | 258-26 | 8NM north of Sohar, Oman<br>(Gulf of Oman) | UKMTO has received a report of an incident 8NM North of Sohar, Oman. A tanker has been struck by an unknown projectile. Crew have been reported safe. Complete damage assessment and environmental impact are unknown at time of report. | [258-26](https://sinokor-kong.github.io/sinokor-claude-backup/ukmto/UKMTO_WARNING_258-26.pdf) |
